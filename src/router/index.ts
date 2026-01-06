@@ -3,10 +3,13 @@ import Layout from "@/Layout";
 import DashboardPage from "@/pages/Dashboard";
 import LoginPage from "@/pages/Login";
 import NotFoundPage from "@/pages/NotFound";
+import axios from "axios";
+import { redirect } from "react-router";
 const routes = [
   {
     path: "/",
     Component: Layout,
+    middleware: [authMiddleware],
     children: [
       {
         index: true,
@@ -23,5 +26,31 @@ const routes = [
     Component: NotFoundPage,
   },
 ];
+
+async function authMiddleware({
+  unstable_pattern: path,
+}: {
+  unstable_pattern: string;
+}) {
+  const { VITE_BASE_URL } = import.meta.env;
+  const token = document.cookie.replace(
+    /(?:(?:^|.*;\s*)token\s*=\s*([^;]*).*$)|^.*$/,
+    "$1"
+  );
+  axios.defaults.headers.common.Authorization = token;
+  try {
+    await axios.post(`${VITE_BASE_URL}/api/user/check`, {});
+    if (path === "/") {
+      console.log("已是登入狀態！！");
+      return redirect("/dashboard");
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (error) {
+    alert("需要重新登入喔！！！");
+    if (path !== "/") {
+      return redirect("/login");
+    }
+  }
+}
 
 export default routes;
