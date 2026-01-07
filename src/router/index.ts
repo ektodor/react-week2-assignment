@@ -37,18 +37,24 @@ async function authMiddleware({
     /(?:(?:^|.*;\s*)token\s*=\s*([^;]*).*$)|^.*$/,
     "$1"
   );
+
   axios.defaults.headers.common.Authorization = token;
   try {
+    if (!token) {
+      axios.defaults.headers.common.Authorization = "";
+      throw Error;
+    }
     await axios.post(`${VITE_BASE_URL}/api/user/check`, {});
     if (path === "/") {
-      console.log("已是登入狀態！！");
       return redirect("/dashboard");
     }
+    console.log("已是登入狀態！！");
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
-    alert("需要重新登入喔！！！");
     if (path !== "/") {
-      return redirect("/login");
+      alert("需要重新登入喔！！！");
+
+      return redirect("/");
     }
   }
 }
